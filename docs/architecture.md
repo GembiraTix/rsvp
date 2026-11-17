@@ -16,15 +16,15 @@ This page explains the big picture. For conventions and commands, see the root `
 
 Nuxt 4 layout with `app/` as srcDir; there is no root `pages/`.
 
-| Directory | Contents |
-| --- | --- |
-| `app/` | Pages, components, composables, middleware, utils, generated Supabase types |
-| `server/api/` | Nitro route handlers (thin, see below) |
-| `server/services/` | Business logic |
-| `server/repositories/` | The only place that queries Supabase |
-| `server/domain/` | Domain types, imported by the frontend |
-| `shared/` | Code importable from both app and server |
-| `supabase/migrations/` | Schema, one new file per change (applied migrations are never edited) |
+| Directory              | Contents                                                                    |
+| ---------------------- | --------------------------------------------------------------------------- |
+| `app/`                 | Pages, components, composables, middleware, utils, generated Supabase types |
+| `server/api/`          | Nitro route handlers (thin, see below)                                      |
+| `server/services/`     | Business logic                                                              |
+| `server/repositories/` | The only place that queries Supabase                                        |
+| `server/domain/`       | Domain types, imported by the frontend                                      |
+| `shared/`              | Code importable from both app and server                                    |
+| `supabase/migrations/` | Schema, one new file per change (applied migrations are never edited)       |
 
 ## Request flow (strict layering)
 
@@ -69,8 +69,8 @@ Ticket ordering is gated by the global `NUXT_PUBLIC_PAYMENTS_ENABLED` flag (defa
 
 ## Environments
 
-| Environment | Where | Supabase | Midtrans | Notes |
-| --- | --- | --- | --- | --- |
-| Local dev | `pnpm dev --dotenv .env.local` | Local stack (ports 54321/54322) | Sandbox | `.env` holds prod keys, never use it for dev |
-| Staging | Netlify branch deploy of `develop` | Production (TODO: confirm) | TODO: confirm which keys | Free branch deploy |
-| Production | Netlify deploy of `main` | Production | Production | Deployed by merging `develop` → `main`, see [production deploy runbook](runbooks/production-deploy.md) |
+| Environment | Where                              | Supabase                        | Midtrans                 | Notes                                                                                                  |
+| ----------- | ---------------------------------- | ------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------ |
+| Local dev   | `pnpm dev --dotenv .env.local`     | Local stack (ports 54321/54322) | Sandbox                  | `.env` holds prod keys, never use it for dev                                                           |
+| Staging     | Netlify branch deploy of `develop` | Production (TODO: confirm)      | TODO: confirm which keys | Free branch deploy                                                                                     |
+| Production  | Netlify deploy of `main`           | Production                      | Production               | Deployed by merging `develop` → `main`, see [production deploy runbook](runbooks/production-deploy.md) |

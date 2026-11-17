@@ -17,17 +17,17 @@ Before merging a payments-related feature to `main`.
 
 Set on the Netlify branch deploy context:
 
-| Variable | Value for payment testing | Notes |
-| --- | --- | --- |
-| `NUXT_PUBLIC_SUPABASE_URL` | Production project URL | Real data, be careful |
-| `NUXT_PUBLIC_SUPABASE_KEY` | Production anon key | |
-| `NUXT_SUPABASE_SECRET_KEY` | Production secret key | Server-side only |
-| `NUXT_PUBLIC_PAYMENTS_ENABLED` | `true` | Gates all ticket ordering |
-| `MIDTRANS_SERVER_KEY` | TODO: sandbox or production? | Sandbox keys keep money fake but the webhook verification must match the same environment |
-| `MIDTRANS_CLIENT_KEY` | TODO: same environment as above | |
-| `MIDTRANS_IS_PRODUCTION` | `true` only if using production Midtrans | Must match the keys above |
-| `NUXT_PUBLIC_APP_URL` | The preview deploy URL | Used to build callback URLs |
-| `NUXT_RESEND_API_KEY`, `NUXT_EMAIL_FROM` | Production values, or leave off if you do not want real emails from a test run | |
+| Variable                                 | Value for payment testing                                                      | Notes                                                                                     |
+| ---------------------------------------- | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| `NUXT_PUBLIC_SUPABASE_URL`               | Production project URL                                                         | Real data, be careful                                                                     |
+| `NUXT_PUBLIC_SUPABASE_KEY`               | Production anon key                                                            |                                                                                           |
+| `NUXT_SUPABASE_SECRET_KEY`               | Production secret key                                                          | Server-side only                                                                          |
+| `NUXT_PUBLIC_PAYMENTS_ENABLED`           | `true`                                                                         | Gates all ticket ordering                                                                 |
+| `MIDTRANS_SERVER_KEY`                    | TODO: sandbox or production?                                                   | Sandbox keys keep money fake but the webhook verification must match the same environment |
+| `MIDTRANS_CLIENT_KEY`                    | TODO: same environment as above                                                |                                                                                           |
+| `MIDTRANS_IS_PRODUCTION`                 | `true` only if using production Midtrans                                       | Must match the keys above                                                                 |
+| `NUXT_PUBLIC_APP_URL`                    | The preview deploy URL                                                         | Used to build callback URLs                                                               |
+| `NUXT_RESEND_API_KEY`, `NUXT_EMAIL_FROM` | Production values, or leave off if you do not want real emails from a test run |                                                                                           |
 
 Never put secret values in this file or in git. Values live in the Netlify dashboard only.
 
