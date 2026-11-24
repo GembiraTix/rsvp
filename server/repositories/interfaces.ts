@@ -11,6 +11,9 @@ import type {
   TicketType,
   CreateTicketTypeInput,
   UpdateTicketTypeInput,
+  TicketCategory,
+  CreateTicketCategoryInput,
+  UpdateTicketCategoryInput,
   Order,
   OrderItem,
   Ticket,
@@ -98,6 +101,15 @@ export interface ITicketTypeRepository {
   update(id: number, payload: UpdateTicketTypeInput): Promise<TicketType>
   delete(id: number): Promise<void>
   hasOrders(ticketTypeId: number): Promise<boolean>
+}
+
+export interface ITicketCategoryRepository {
+  findAll(): Promise<TicketCategory[]>
+  findById(id: number): Promise<TicketCategory | null>
+  create(payload: CreateTicketCategoryInput): Promise<TicketCategory>
+  update(id: number, payload: UpdateTicketCategoryInput): Promise<TicketCategory>
+  delete(id: number): Promise<void>
+  isInUse(id: number): Promise<boolean>
 }
 
 export interface IOrderRepository {
