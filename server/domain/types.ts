@@ -113,8 +113,14 @@ export type UpdateRsvpInput = Partial<Omit<Rsvp, 'id' | 'created_at' | 'token'>>
 export interface TicketCategory {
   id: number
   name: string
+  is_active: boolean
   created_at: string
 }
+
+export type CreateTicketCategoryInput = Pick<TicketCategory, 'name'>
+export type UpdateTicketCategoryInput = Partial<
+  Pick<TicketCategory, 'name' | 'is_active'>
+>
 
 export type TicketType = {
   capacity: number | null
