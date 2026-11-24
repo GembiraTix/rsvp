@@ -1,4 +1,10 @@
 import { useTicketCategoryService } from '#server/utils/ticket-category-service'
+import { z } from 'zod'
+import { TicketCategory } from '~~/server/domain/types'
+
+const qSchema = z.object({
+  event_id: z.coerce.number().nonnegative('event id not valid').optional(),
+})
 
 export default defineEventHandler(async (event) => {
   const { auth } = event.context
@@ -9,10 +15,17 @@ export default defineEventHandler(async (event) => {
     })
   }
 
+  const q = await getValidatedQuery(event, qSchema.parse)
   const service = await useTicketCategoryService(event)
 
   try {
-    const data = await service.listCategories()
+    let data: TicketCategory[] = []
+
+    if (q?.event_id) {
+      data = await service.listByEventId(q.event_id)
+    } else {
+      data = await service.listCategories()
+    }
     return { success: true, data }
   } catch (err: unknown) {
     const message =

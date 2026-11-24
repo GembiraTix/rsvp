@@ -33,6 +33,10 @@ export class TicketCategoryService {
     return this.ticketCategoryRepo.findAll()
   }
 
+  async listByEventId(eventId: number): Promise<TicketCategory[]> {
+    return this.ticketCategoryRepo.findByEventId(eventId)
+  }
+
   async createCategory(
     input: CreateTicketCategoryData,
   ): Promise<TicketCategory> {

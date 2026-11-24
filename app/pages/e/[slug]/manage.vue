@@ -351,12 +351,17 @@ async function handleDeleteTicketType() {
   }
 }
 
-const { fetchAll: fetchTicketCategories } = useTicketCategories()
-const { data: ticketCategoriesRes } = await fetchTicketCategories()
+const { fetchByEventId: fetchTicketCategoriesByEventId, create } =
+  useTicketCategories()
+const { data: ticketCategoriesRes, refresh: refreshTicketCategories } =
+  await fetchTicketCategoriesByEventId(event.value.id)
+
+const ticketCategories = computed(() => ticketCategoriesRes.value?.data ?? [])
+console.log(event.value.id)
 
 const categoryNameById = computed(() => {
   const map = new Map<number, string>()
-  for (const category of ticketCategoriesRes.value?.data ?? []) {
+  for (const category of ticketCategories.value) {
     map.set(category.id, category.name)
   }
   return map
@@ -404,16 +409,6 @@ const ticketTypeColumns: TableColumn<TicketType>[] = [
   },
 ]
 
-const ticketCategories = ref<TicketCategory[]>([
-  {
-    id: 1,
-    event_id: 1,
-    name: 'Regular',
-    is_active: true,
-    created_at: new Date().toISOString(),
-  },
-])
-
 const ticketCategoriesColumns: TableColumn<TicketCategory>[] = [
   {
     header: 'Nama',
@@ -442,8 +437,10 @@ type TicketCategoryForm = z.output<typeof ticketCategoryFormSchema>
 
 const ticketCategoryFormState = reactive<TicketCategoryForm>({ name: '' })
 
-function handleNewTicketCategory(e: FormSubmitEvent<TicketCategoryForm>) {
-  alert(e.data.name)
+async function handleNewTicketCategory(e: FormSubmitEvent<TicketCategoryForm>) {
+  const res = await create({ ...e.data, event_id: event.value.id })
+  await refreshTicketCategories()
+  // TODO: handle errors, show as toast or alert
 }
 </script>
 
