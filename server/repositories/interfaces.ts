@@ -106,8 +106,12 @@ export interface ITicketTypeRepository {
 export interface ITicketCategoryRepository {
   findAll(): Promise<TicketCategory[]>
   findById(id: number): Promise<TicketCategory | null>
+  findByEventId(eventId: number): Promise<TicketCategory[]>
   create(payload: CreateTicketCategoryInput): Promise<TicketCategory>
-  update(id: number, payload: UpdateTicketCategoryInput): Promise<TicketCategory>
+  update(
+    id: number,
+    payload: UpdateTicketCategoryInput,
+  ): Promise<TicketCategory>
   delete(id: number): Promise<void>
   isInUse(id: number): Promise<boolean>
 }

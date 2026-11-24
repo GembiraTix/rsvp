@@ -7,9 +7,7 @@ import type {
   UpdateTicketCategoryInput,
 } from '../domain/types'
 
-export class SupabaseTicketCategoryRepository
-  implements ITicketCategoryRepository
-{
+export class SupabaseTicketCategoryRepository implements ITicketCategoryRepository {
   constructor(private readonly client: SupabaseClient<Database>) {}
 
   async findAll(): Promise<TicketCategory[]> {
@@ -28,6 +26,16 @@ export class SupabaseTicketCategoryRepository
       .select('*')
       .eq('id', id)
       .maybeSingle()
+
+    if (error) throw error
+    return data
+  }
+
+  async findByEventId(eventId: number): Promise<TicketCategory[]> {
+    const { data, error } = await this.client
+      .from('ticket_categories')
+      .select('*')
+      .eq('event_id', eventId)
 
     if (error) throw error
     return data

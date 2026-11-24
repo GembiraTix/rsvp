@@ -5,6 +5,7 @@ const DEFAULT_CATEGORY_ID = 1
 
 export interface CreateTicketCategoryData {
   name: string
+  event_id: number
 }
 
 export interface UpdateTicketCategoryData {
@@ -44,7 +45,10 @@ export class TicketCategoryService {
     await this.assertNameAvailable(name)
 
     try {
-      return await this.ticketCategoryRepo.create({ name })
+      return await this.ticketCategoryRepo.create({
+        name,
+        event_id: input.event_id,
+      })
     } catch (err: unknown) {
       if (isUniqueViolation(err)) {
         throw new Error('Kategori dengan nama tersebut sudah ada.', {

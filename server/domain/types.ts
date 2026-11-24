@@ -118,7 +118,10 @@ export interface TicketCategory {
   created_at: string
 }
 
-export type CreateTicketCategoryInput = Pick<TicketCategory, 'name'>
+export type CreateTicketCategoryInput = Pick<
+  TicketCategory,
+  'name' | 'event_id'
+>
 export type UpdateTicketCategoryInput = Partial<
   Pick<TicketCategory, 'name' | 'is_active'>
 >
