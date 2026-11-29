@@ -152,6 +152,16 @@ export type UpdateTicketTypeInput = Partial<
   Omit<CreateTicketTypeInput, 'event_id' | 'sort_order'>
 >
 
+export type TicketTypeWithCategory = TicketType & {
+  category_name: string | null
+  category_is_active: boolean | null
+}
+
+export type PublicTicketType = Omit<
+  TicketTypeWithCategory,
+  'category_is_active'
+>
+
 export type AttendeeGender = 'laki-laki' | 'perempuan'
 
 export type IdentityType = 'ktp' | 'sim' | 'paspor' | 'kartu_pelajar'

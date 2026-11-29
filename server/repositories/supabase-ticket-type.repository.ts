@@ -3,6 +3,7 @@ import type { Database } from '~/types/database.types'
 import type { ITicketTypeRepository } from './interfaces'
 import type {
   TicketType,
+  TicketTypeWithCategory,
   CreateTicketTypeInput,
   UpdateTicketTypeInput,
 } from '../domain/types'
@@ -22,17 +23,23 @@ export class SupabaseTicketTypeRepository implements ITicketTypeRepository {
     return data ?? []
   }
 
-  async findActiveByEventId(eventId: number): Promise<TicketType[]> {
+  async findActiveByEventId(
+    eventId: number,
+  ): Promise<TicketTypeWithCategory[]> {
     const { data, error } = await this.client
       .from('ticket_types')
-      .select('*')
+      .select('*, ticket_categories(name, is_active)')
       .eq('event_id', eventId)
       .eq('is_active', true)
       .order('sort_order', { ascending: true })
       .order('id', { ascending: true })
 
     if (error) throw error
-    return data ?? []
+    return (data ?? []).map(({ ticket_categories, ...tt }) => ({
+      ...tt,
+      category_name: ticket_categories?.name ?? null,
+      category_is_active: ticket_categories?.is_active ?? null,
+    }))
   }
 
   async findById(id: number): Promise<TicketType | null> {
