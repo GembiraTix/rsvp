@@ -1,6 +1,6 @@
 import { useTicketCategoryService } from '#server/utils/ticket-category-service'
 import { z } from 'zod'
-import { TicketCategory } from '~~/server/domain/types'
+import type { TicketCategory } from '~~/server/domain/types'
 
 const qSchema = z.object({
   event_id: z.coerce.number().nonnegative('event id not valid').optional(),

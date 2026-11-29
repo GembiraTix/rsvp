@@ -22,7 +22,6 @@ export function useTicketCategories() {
       body: payload,
     })
   }
-  function drop(id: number) {}
 
-  return { fetchAll, fetchByEventId, create, drop }
+  return { fetchAll, fetchByEventId, create }
 }

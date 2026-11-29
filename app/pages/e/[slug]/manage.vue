@@ -438,7 +438,7 @@ type TicketCategoryForm = z.output<typeof ticketCategoryFormSchema>
 const ticketCategoryFormState = reactive<TicketCategoryForm>({ name: '' })
 
 async function handleNewTicketCategory(e: FormSubmitEvent<TicketCategoryForm>) {
-  const res = await create({ ...e.data, event_id: event.value.id })
+  await create({ ...e.data, event_id: event.value.id })
   await refreshTicketCategories()
   // TODO: handle errors, show as toast or alert
 }
