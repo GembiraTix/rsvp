@@ -489,21 +489,35 @@ export type Database = {
       ticket_categories: {
         Row: {
           created_at: string
+          event_id: number
           id: number
+          is_active: boolean
           name: string
         }
         ComputedFields: never
         Insert: {
           created_at?: string
+          event_id: number
           id?: number
+          is_active?: boolean
           name: string
         }
         Update: {
           created_at?: string
+          event_id?: number
           id?: number
+          is_active?: boolean
           name?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: 'ticket_categories_event_id_fkey'
+            columns: ['event_id']
+            isOneToOne: false
+            referencedRelation: 'events'
+            referencedColumns: ['id']
+          },
+        ]
       }
       ticket_types: {
         Row: {
