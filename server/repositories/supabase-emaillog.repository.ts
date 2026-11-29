@@ -6,7 +6,8 @@ export class SupabaseEmailLogRepository implements IEmailLogRepository {
   constructor(private readonly client: SupabaseClient<Database>) {}
 
   async log(entry: {
-    rsvpId: number
+    rsvpId?: number | null
+    orderId?: string | null
     email: string
     subject: string
     status: 'sent' | 'failed'
@@ -14,7 +15,8 @@ export class SupabaseEmailLogRepository implements IEmailLogRepository {
     error?: string
   }): Promise<void> {
     const { error } = await this.client.from('confirmation_emails').insert({
-      rsvp_id: entry.rsvpId,
+      rsvp_id: entry.rsvpId ?? null,
+      order_id: entry.orderId ?? null,
       recipient_email: entry.email,
       subject: entry.subject,
       status: entry.status,
@@ -45,5 +47,16 @@ export class SupabaseEmailLogRepository implements IEmailLogRepository {
       .eq('provider_message_id', entry.providerMessageId)
 
     if (error) throw error
+  }
+
+  async hasSentEmailForOrder(orderId: string): Promise<boolean> {
+    const { count, error } = await this.client
+      .from('confirmation_emails')
+      .select('*', { head: true, count: 'exact' })
+      .eq('order_id', orderId)
+      .eq('status', 'sent')
+
+    if (error) throw error
+    return (count ?? 0) > 0
   }
 }

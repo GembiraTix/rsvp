@@ -34,28 +34,50 @@ export type Database = {
   }
   public: {
     Tables: {
+      app_settings: {
+        Row: {
+          admin_fee: number
+          id: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          admin_fee?: number
+          id?: number
+          updated_at?: string
+        }
+        Update: {
+          admin_fee?: number
+          id?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       confirmation_emails: {
         Row: {
           created_at: string
           error_message: string | null
           id: number
           metadata: Json | null
+          order_id: string | null
           provider_message_id: string | null
           recipient_email: string
-          rsvp_id: number
+          rsvp_id: number | null
           sent_at: string | null
           status: string
           subject: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           error_message?: string | null
           id?: never
           metadata?: Json | null
+          order_id?: string | null
           provider_message_id?: string | null
           recipient_email: string
-          rsvp_id: number
+          rsvp_id?: number | null
           sent_at?: string | null
           status?: string
           subject?: string
@@ -66,15 +88,23 @@ export type Database = {
           error_message?: string | null
           id?: never
           metadata?: Json | null
+          order_id?: string | null
           provider_message_id?: string | null
           recipient_email?: string
-          rsvp_id?: number
+          rsvp_id?: number | null
           sent_at?: string | null
           status?: string
           subject?: string
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: 'confirmation_emails_order_id_fkey'
+            columns: ['order_id']
+            isOneToOne: false
+            referencedRelation: 'orders'
+            referencedColumns: ['id']
+          },
           {
             foreignKeyName: 'confirmation_emails_rsvp_id_fkey'
             columns: ['rsvp_id']
@@ -86,36 +116,31 @@ export type Database = {
       }
       event_payment_settings: {
         Row: {
-          admin_fee_fixed_cents: number
-          admin_fee_mode: string
-          admin_fee_percent: number
+          admin_fee_fixed: number | null
           created_at: string
           enabled: boolean
           event_id: number
           id: string
-          refund_default_cents: number | null
+          refund_default: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          admin_fee_fixed_cents?: number
-          admin_fee_mode?: string
-          admin_fee_percent?: number
+          admin_fee_fixed?: number | null
           created_at?: string
           enabled?: boolean
           event_id: number
           id?: string
-          refund_default_cents?: number | null
+          refund_default?: number | null
           updated_at?: string
         }
         Update: {
-          admin_fee_fixed_cents?: number
-          admin_fee_mode?: string
-          admin_fee_percent?: number
+          admin_fee_fixed?: number | null
           created_at?: string
           enabled?: boolean
           event_id?: number
           id?: string
-          refund_default_cents?: number | null
+          refund_default?: number | null
           updated_at?: string
         }
         Relationships: [
@@ -136,6 +161,7 @@ export type Database = {
           custom_question_required: boolean
           deleted_at: string | null
           description: string | null
+          description_html: string | null
           ends_at: string | null
           id: number
           image_url: string | null
@@ -146,6 +172,7 @@ export type Database = {
           starts_at: string | null
           title: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -153,6 +180,7 @@ export type Database = {
           custom_question_required?: boolean
           deleted_at?: string | null
           description?: string | null
+          description_html?: string | null
           ends_at?: string | null
           id?: number
           image_url?: string | null
@@ -170,6 +198,7 @@ export type Database = {
           custom_question_required?: boolean
           deleted_at?: string | null
           description?: string | null
+          description_html?: string | null
           ends_at?: string | null
           id?: number
           image_url?: string | null
@@ -200,6 +229,7 @@ export type Database = {
           total: number
           unit_price: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: number
@@ -247,6 +277,12 @@ export type Database = {
           midtrans_order_id: string | null
           midtrans_transaction_id: string | null
           order_number: string
+          orderer_email: string | null
+          orderer_identity_number: string | null
+          orderer_identity_type:
+            Database['public']['Enums']['identity_type'] | null
+          orderer_name: string | null
+          orderer_whatsapp: string | null
           paid_at: string | null
           payment_method: string | null
           payment_status: Database['public']['Enums']['payment_status']
@@ -259,6 +295,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           admin_fee?: number
           checkout_url: string
@@ -270,6 +307,12 @@ export type Database = {
           midtrans_order_id?: string | null
           midtrans_transaction_id?: string | null
           order_number: string
+          orderer_email?: string | null
+          orderer_identity_number?: string | null
+          orderer_identity_type?:
+            Database['public']['Enums']['identity_type'] | null
+          orderer_name?: string | null
+          orderer_whatsapp?: string | null
           paid_at?: string | null
           payment_method?: string | null
           payment_status?: Database['public']['Enums']['payment_status']
@@ -293,6 +336,12 @@ export type Database = {
           midtrans_order_id?: string | null
           midtrans_transaction_id?: string | null
           order_number?: string
+          orderer_email?: string | null
+          orderer_identity_number?: string | null
+          orderer_identity_type?:
+            Database['public']['Enums']['identity_type'] | null
+          orderer_name?: string | null
+          orderer_whatsapp?: string | null
           paid_at?: string | null
           payment_method?: string | null
           payment_status?: Database['public']['Enums']['payment_status']
@@ -331,11 +380,12 @@ export type Database = {
           midtrans_order_id: string | null
           midtrans_transaction_id: string | null
           order_id: string | null
-          payload: Json
+          payload: NonNullable<Json>
           processed: boolean
           processed_at: string | null
           signature_valid: boolean | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           error?: string | null
@@ -344,7 +394,7 @@ export type Database = {
           midtrans_order_id?: string | null
           midtrans_transaction_id?: string | null
           order_id?: string | null
-          payload: Json
+          payload: NonNullable<Json>
           processed?: boolean
           processed_at?: string | null
           signature_valid?: boolean | null
@@ -357,7 +407,7 @@ export type Database = {
           midtrans_order_id?: string | null
           midtrans_transaction_id?: string | null
           order_id?: string | null
-          payload?: Json
+          payload?: NonNullable<Json>
           processed?: boolean
           processed_at?: string | null
           signature_valid?: boolean | null
@@ -384,9 +434,11 @@ export type Database = {
           identity_type: Database['public']['Enums']['identity_type'] | null
           is_attending: boolean
           name: string
+          ticket_id: number | null
           token: string
           whatsapp: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           custom_question_answer?: string | null
@@ -398,6 +450,7 @@ export type Database = {
           identity_type?: Database['public']['Enums']['identity_type'] | null
           is_attending?: boolean
           name: string
+          ticket_id?: number | null
           token: string
           whatsapp?: string | null
         }
@@ -412,6 +465,7 @@ export type Database = {
           identity_type?: Database['public']['Enums']['identity_type'] | null
           is_attending?: boolean
           name?: string
+          ticket_id?: number | null
           token?: string
           whatsapp?: string | null
         }
@@ -423,30 +477,52 @@ export type Database = {
             referencedRelation: 'events'
             referencedColumns: ['id']
           },
+          {
+            foreignKeyName: 'rsvps_ticket_id_fkey'
+            columns: ['ticket_id']
+            isOneToOne: false
+            referencedRelation: 'tickets'
+            referencedColumns: ['id']
+          },
         ]
       }
       ticket_categories: {
         Row: {
           created_at: string
+          event_id: number
           id: number
+          is_active: boolean
           name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
+          event_id: number
           id?: number
+          is_active?: boolean
           name: string
         }
         Update: {
           created_at?: string
+          event_id?: number
           id?: number
+          is_active?: boolean
           name?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: 'ticket_categories_event_id_fkey'
+            columns: ['event_id']
+            isOneToOne: false
+            referencedRelation: 'events'
+            referencedColumns: ['id']
+          },
+        ]
       }
       ticket_types: {
         Row: {
           capacity: number | null
-          category_id: number
+          category_id: number | null
           created_at: string
           description: string | null
           event_id: number
@@ -460,9 +536,10 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           capacity?: number | null
-          category_id?: number
+          category_id?: number | null
           created_at?: string
           description?: string | null
           event_id: number
@@ -478,7 +555,7 @@ export type Database = {
         }
         Update: {
           capacity?: number | null
-          category_id?: number
+          category_id?: number | null
           created_at?: string
           description?: string | null
           event_id?: number
@@ -527,6 +604,7 @@ export type Database = {
           token: string
           whatsapp: string | null
         }
+        ComputedFields: never
         Insert: {
           attendee_email: string
           attendee_name: string
@@ -593,6 +671,7 @@ export type Database = {
           name: string | null
           role: Database['public']['Enums']['user_role']
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -615,7 +694,8 @@ export type Database = {
     }
     Functions: {
       custom_access_token_hook: { Args: { event: Json }; Returns: Json }
-      is_admin: { Args: never; Returns: boolean }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_super_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
     }
     Enums: {
       attendee_gender: 'laki-laki' | 'perempuan'

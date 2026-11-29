@@ -11,6 +11,9 @@ import type {
   TicketType,
   CreateTicketTypeInput,
   UpdateTicketTypeInput,
+  TicketCategory,
+  CreateTicketCategoryInput,
+  UpdateTicketCategoryInput,
   Order,
   OrderItem,
   Ticket,
@@ -24,6 +27,7 @@ import type {
 
 export type EventFindOptions = {
   withDraft?: boolean
+  withDeleted?: boolean
 }
 
 export interface IEventRepository {
@@ -36,6 +40,7 @@ export interface IEventRepository {
   create(payload: CreateEventInput): Promise<Event>
   update(id: number, payload: UpdateEventInput): Promise<Event>
   delete(id: number): Promise<void>
+  restore(id: number): Promise<Event | null>
   updateRegistrationLimit(id: number, limit: number | null): Promise<Event>
 }
 
@@ -60,7 +65,7 @@ export interface IRsvpRepository {
   findAttendingByEmail(email: string): Promise<RsvpWithEvent[]>
   countAttendingByEventId(eventId: number): Promise<number>
   findByEventAndEmail(eventId: number, email: string): Promise<Rsvp | null>
-  findRegisteredEmails(eventId: number, emails: string[]): Promise<string[]>
+  findRegisteredTicketIds(ticketIds: number[]): Promise<number[]>
   create(payload: CreateRsvpInput): Promise<Rsvp>
   createBatch(input: { items: CreateRsvpInput[] }): Promise<Rsvp[]>
   delete(id: number): Promise<void>
@@ -68,7 +73,8 @@ export interface IRsvpRepository {
 
 export interface IEmailLogRepository {
   log(entry: {
-    rsvpId: number
+    rsvpId?: number | null
+    orderId?: string | null
     email: string
     subject: string
     status: 'sent' | 'failed'
@@ -83,6 +89,8 @@ export interface IEmailLogRepository {
     deliveredAt?: string | null
     metadata?: Record<string, unknown>
   }): Promise<void>
+
+  hasSentEmailForOrder(orderId: string): Promise<boolean>
 }
 
 export interface ITicketTypeRepository {
@@ -95,12 +103,30 @@ export interface ITicketTypeRepository {
   hasOrders(ticketTypeId: number): Promise<boolean>
 }
 
+export interface ITicketCategoryRepository {
+  findAll(): Promise<TicketCategory[]>
+  findById(id: number): Promise<TicketCategory | null>
+  findByEventId(eventId: number): Promise<TicketCategory[]>
+  create(payload: CreateTicketCategoryInput): Promise<TicketCategory>
+  update(
+    id: number,
+    payload: UpdateTicketCategoryInput,
+  ): Promise<TicketCategory>
+  delete(id: number): Promise<void>
+  isInUse(id: number): Promise<boolean>
+}
+
 export interface IOrderRepository {
   create(input: {
     id: string
     order_number: string
     event_id: number
     user_id: string
+    orderer_name?: string | null
+    orderer_email?: string | null
+    orderer_whatsapp?: string | null
+    orderer_identity_type?: IdentityType | null
+    orderer_identity_number?: string | null
     subtotal: number
     admin_fee: number
     total: number
@@ -129,6 +155,14 @@ export interface IOrderRepository {
   updateCheckoutUrl(id: string, checkoutUrl: string): Promise<void>
   findByMidtransOrderId(midtransOrderId: string): Promise<Order | null>
   findOrderItemsByOrderId(orderId: string): Promise<OrderItem[]>
+}
+
+export interface ISettingsRepository {
+  getAdminFee(): Promise<number>
+  updateAdminFee(adminFee: number): Promise<void>
+  getEventPaymentSettings(
+    eventId: number,
+  ): Promise<{ admin_fee_fixed: number | null } | null>
 }
 
 export interface IPaymentEventRepository {

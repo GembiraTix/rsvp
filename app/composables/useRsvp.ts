@@ -7,6 +7,7 @@ type RsvpDetail = Rsvp & {
     location: string | null
     starts_at: string | null
     ends_at: string | null
+    custom_question_label: string | null
   } | null
 }
 
@@ -17,9 +18,10 @@ export function useRsvp() {
     })
   }
 
-  function fetchJoined() {
+  function fetchJoined(options?: { immediate?: boolean }) {
     return useFetch<{ success: boolean; data: RsvpWithEvent[] }>(
       '/api/users/me/rsvps',
+      options,
     )
   }
 

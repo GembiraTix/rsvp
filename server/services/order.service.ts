@@ -17,6 +17,7 @@ import midtrans from 'midtrans-client'
 import { z } from 'zod'
 import { PostgrestError } from '@supabase/supabase-js'
 import { CheckoutValidationError } from './checkout-validation'
+import type { PaymentSettingsService } from './payment-settings.service'
 import { isValidWhatsapp } from '../../shared/utils/whatsapp'
 
 const ORDER_EXPIRY_MINUTES = 30
@@ -59,6 +60,7 @@ export class OrderService {
     private readonly ticketRepo: ITicketRepository,
     private readonly rsvpRepo: IRsvpRepository,
     private readonly eventRepo: IEventRepository,
+    private readonly paymentSettingsService: PaymentSettingsService,
     private readonly midtransConfig: MidtransConfig,
     private readonly logger: ILogger,
   ) {}
@@ -73,7 +75,7 @@ export class OrderService {
     snapToken: string
     redirectUrl: string
   }> {
-    const { eventId, userId, lines } = input
+    const { eventId, userId, orderer, lines } = input
 
     for (const line of lines) {
       if (line.attendees.length !== line.qty) {
@@ -84,26 +86,16 @@ export class OrderService {
     }
 
     const attendees = lines.flatMap((line) => line.attendees)
-    const seenEmails = new Set<string>()
-    for (const attendee of attendees) {
-      const email = attendee.email.trim().toLowerCase()
-      if (seenEmails.has(email)) {
-        throw new CheckoutValidationError(
-          'Email peserta tidak boleh duplikat dalam satu pesanan.',
-        )
-      }
-      seenEmails.add(email)
-    }
 
-    const registeredEmails = await this.rsvpRepo.findRegisteredEmails(
-      eventId,
-      attendees.map((a) => a.email),
-    )
-    if (registeredEmails.length > 0) {
-      throw new CheckoutValidationError(
-        'Beberapa peserta sudah terdaftar untuk acara ini. Periksa kembali email peserta.',
-        409,
-      )
+    const normalizedOrderer = {
+      name: orderer.name.trim(),
+      identityType: orderer.identityType,
+      identityNumber: orderer.identityNumber.trim(),
+      email: orderer.email.trim().toLowerCase(),
+      whatsapp: orderer.whatsapp.trim(),
+    }
+    if (!isValidWhatsapp(normalizedOrderer.whatsapp)) {
+      throw new CheckoutValidationError('Nomor WhatsApp tidak valid.')
     }
 
     const event = await this.eventRepo.findById(eventId)
@@ -145,7 +137,8 @@ export class OrderService {
       (acc, line) => acc + line.unitPrice * line.qty,
       0,
     )
-    const adminFee = 0
+    const { fee: adminFee } =
+      await this.paymentSettingsService.resolveAdminFee(eventId)
     const total = subtotal + adminFee
 
     const orderNumber = `INV-${nanoid(8)}`
@@ -155,16 +148,26 @@ export class OrderService {
     ).toISOString()
 
     const orderId = crypto.randomUUID()
+    const itemDetails = normalizedLines.map((line) => ({
+      id: String(line.ticketTypeId),
+      name: line.name,
+      price: line.unitPrice,
+      quantity: line.qty,
+    }))
+
+    if (adminFee > 0) {
+      itemDetails.push({
+        id: 'admin-fee',
+        name: 'Biaya layanan',
+        price: adminFee,
+        quantity: 1,
+      })
+    }
 
     const { snapToken, redirectUrl } = await this.createMidtransTransaction({
       midtransOrderId: `ORDER-${orderId}`,
-      grossAmount: subtotal,
-      itemDetails: normalizedLines.map((line) => ({
-        id: String(line.ticketTypeId),
-        name: line.name,
-        price: line.unitPrice,
-        quantity: line.qty,
-      })),
+      grossAmount: total,
+      itemDetails: itemDetails,
     })
 
     const order = await this.orderRepo.create({
@@ -172,6 +175,11 @@ export class OrderService {
       order_number: orderNumber,
       event_id: eventId,
       user_id: userId,
+      orderer_name: normalizedOrderer.name,
+      orderer_email: normalizedOrderer.email,
+      orderer_whatsapp: normalizedOrderer.whatsapp,
+      orderer_identity_type: normalizedOrderer.identityType,
+      orderer_identity_number: normalizedOrderer.identityNumber,
       subtotal,
       admin_fee: adminFee,
       total,
@@ -304,12 +312,16 @@ export class OrderService {
     }
 
     if (new Date(order.expires_at).getTime() <= Date.now()) {
-      await this.orderRepo.updateStatus(
+      // the guard fails when the order settled concurrently; in that case its
+      // tickets (and rsvps) must be left alone
+      const expired = await this.orderRepo.updateStatus(
         order.id,
         { status: 'expired', payment_status: 'expired' },
         { onlyIfPaymentStatusIn: ['pending', 'awaiting_payment'] },
       )
-      await this.ticketRepo.deleteByOrderId(order.id)
+      if (expired) {
+        await this.ticketRepo.deleteByOrderId(order.id)
+      }
       throw new OrderNotPayableError('Pesanan telah kedaluwarsa.', 410)
     }
 
