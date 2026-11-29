@@ -522,7 +522,7 @@ export type Database = {
       ticket_types: {
         Row: {
           capacity: number | null
-          category_id: number
+          category_id: number | null
           created_at: string
           description: string | null
           event_id: number
@@ -539,7 +539,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           capacity?: number | null
-          category_id?: number
+          category_id?: number | null
           created_at?: string
           description?: string | null
           event_id: number
@@ -555,7 +555,7 @@ export type Database = {
         }
         Update: {
           capacity?: number | null
-          category_id?: number
+          category_id?: number | null
           created_at?: string
           description?: string | null
           event_id?: number
