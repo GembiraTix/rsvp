@@ -69,8 +69,8 @@ Ticket ordering is gated by the global `NUXT_PUBLIC_PAYMENTS_ENABLED` flag (defa
 
 ## Environments
 
-| Environment | Where                              | Supabase                        | Midtrans                 | Notes                                                                                                  |
-| ----------- | ---------------------------------- | ------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------ |
-| Local dev   | `pnpm dev --dotenv .env.local`     | Local stack (ports 54321/54322) | Sandbox                  | `.env` holds prod keys, never use it for dev                                                           |
-| Staging     | Netlify branch deploy of `develop` | Production (TODO: confirm)      | TODO: confirm which keys | Free branch deploy                                                                                     |
-| Production  | Netlify deploy of `main`           | Production                      | Production               | Deployed by merging `develop` → `main`, see [production deploy runbook](runbooks/production-deploy.md) |
+| Environment    | Where                              | Supabase                        | Midtrans   | Notes                                                                                                   |
+| -------------- | ---------------------------------- | ------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------- |
+| Local dev      | `pnpm dev --dotenv .env.local`     | Local stack (ports 54321/54322) | Sandbox    | `.env` holds prod keys, never use it for dev                                                            |
+| Staging (beta) | Netlify branch deploy of `develop` | Production                      | Sandbox    | lives off of the `beta` branch                                                                          |
+| Production     | Netlify deploy of `main`           | Production                      | Production | Deployed by merging `develop` to `main`, see [production deploy runbook](runbooks/production-deploy.md) |

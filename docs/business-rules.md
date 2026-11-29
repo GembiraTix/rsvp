@@ -1,10 +1,10 @@
 # Business rules
 
-Rules the code enforces that a reviewer cannot verify from a diff alone. When a rule changes, update this file in the same PR.
+The code enforces rules that a reviewer cannot verify from a diff alone. When a rule changes, update this file in the same PR.
 
 ## Money
 
-- Currency is IDR, stored as whole rupiah. Never suffix money columns `_cents`; there is no cent math anywhere.
+- Currency is IDR, stored as whole rupiah.
 - All amounts are formatted for display with `formatRupiah`.
 
 ## Admin fee
