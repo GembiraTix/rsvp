@@ -133,7 +133,7 @@ export type TicketType = {
   event_id: number
   id: number
   is_active: boolean
-  category_id: number
+  category_id: number | null
   max_qty: number
   min_qty: number
   multiple_of: number
