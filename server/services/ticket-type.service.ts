@@ -4,6 +4,7 @@ import type {
 } from '#server/repositories/interfaces'
 import type {
   TicketType,
+  PublicTicketType,
   UserRole,
   CreateTicketTypeInput,
   UpdateTicketTypeInput,
@@ -62,7 +63,9 @@ export class TicketTypeService {
     return this.ticketTypeRepo.findByEventId(event.id)
   }
 
-  async getPublicTicketTypesByEventSlug(slug: string): Promise<TicketType[]> {
+  async getPublicTicketTypesByEventSlug(
+    slug: string,
+  ): Promise<PublicTicketType[]> {
     const event = await this.eventRepo.findBySlug(slug)
     if (!event) {
       throw new Error('Acara tidak ditemukan')
@@ -70,7 +73,10 @@ export class TicketTypeService {
 
     this.logger.info('Fetching public ticket types', { eventId: event.id })
 
-    return this.ticketTypeRepo.findActiveByEventId(event.id)
+    const types = await this.ticketTypeRepo.findActiveByEventId(event.id)
+    return types
+      .filter((t) => t.category_is_active !== false)
+      .map(({ category_is_active, ...rest }) => rest)
   }
 
   async findByEventId(eventId: number): Promise<TicketType[]> {

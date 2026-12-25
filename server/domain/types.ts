@@ -133,7 +133,7 @@ export type TicketType = {
   event_id: number
   id: number
   is_active: boolean
-  category_id: number
+  category_id: number | null
   max_qty: number
   min_qty: number
   multiple_of: number
@@ -150,6 +150,16 @@ export type CreateTicketTypeInput = Omit<
 
 export type UpdateTicketTypeInput = Partial<
   Omit<CreateTicketTypeInput, 'event_id' | 'sort_order'>
+>
+
+export type TicketTypeWithCategory = TicketType & {
+  category_name: string | null
+  category_is_active: boolean | null
+}
+
+export type PublicTicketType = Omit<
+  TicketTypeWithCategory,
+  'category_is_active'
 >
 
 export type AttendeeGender = 'laki-laki' | 'perempuan'

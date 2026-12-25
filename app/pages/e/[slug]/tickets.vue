@@ -2,6 +2,10 @@
 import { useEvents } from '@/composables/useEvents'
 import { useTicketTypes } from '@/composables/useTicketTypes'
 import { useTicketCart } from '@/composables/useTicketCart'
+import { groupTicketTypesByCategory } from '~~/shared/utils/ticket-grouping'
+import type { PublicTicketType } from '~~/server/domain/types'
+import type { TicketTypeGroup } from '~~/shared/utils/ticket-grouping'
+import type { CartLine } from '@/composables/useTicketCart'
 
 const route = useRoute()
 const router = useRouter()
@@ -25,6 +29,14 @@ const { data: ticketTypesRes } = await fetchPublicByEvent(eventSlug)
 const ticketTypes = computed(() => ticketTypesRes.value?.data ?? [])
 const { cart, totalQty, subtotal, selectedLines, encode, select, remove } =
   useTicketCart(ticketTypes)
+
+const groups = computed(() => groupTicketTypesByCategory(ticketTypes.value))
+const showHeaders = computed(() => groups.value.length > 1)
+
+function cartLinesFor(group: TicketTypeGroup<PublicTicketType>): CartLine[] {
+  const ids = new Set(group.ticketTypes.map((t) => t.id))
+  return cart.value.filter((line) => ids.has(line.ticketType.id))
+}
 
 useSeoMeta({
   title: () => `${event.value?.title || 'Acara'} - Tiket`,
@@ -83,14 +95,28 @@ function goToRegister() {
     </UCard>
 
     <div v-else class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-      <section class="lg:col-span-7 space-y-4">
-        <template v-for="cartLine of cart" :key="cartLine.ticketType.id">
-          <TicketSelect
-            v-model="cartLine.qty"
-            :line="cartLine"
-            @select="select(cartLine.ticketType.id)"
-            @remove="remove(cartLine.ticketType.id)"
-          />
+      <section class="lg:col-span-7 space-y-6">
+        <template v-for="group of groups" :key="group.category ?? 'tanpa-kategori'">
+          <div class="space-y-4">
+            <h2
+              v-if="showHeaders && group.category"
+              class="text-lg font-semibold text-on-surface"
+            >
+              {{ group.category }}
+            </h2>
+
+            <template
+              v-for="cartLine of cartLinesFor(group)"
+              :key="cartLine.ticketType.id"
+            >
+              <TicketSelect
+                v-model="cartLine.qty"
+                :line="cartLine"
+                @select="select(cartLine.ticketType.id)"
+                @remove="remove(cartLine.ticketType.id)"
+              />
+            </template>
+          </div>
         </template>
       </section>
 

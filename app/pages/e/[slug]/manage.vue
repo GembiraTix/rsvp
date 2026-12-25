@@ -376,7 +376,9 @@ const ticketTypeColumns: TableColumn<TicketType>[] = [
     id: 'category',
     header: 'Kategori',
     cell: ({ row }) =>
-      categoryNameById.value.get(row.original.category_id) ?? 'Reguler',
+      row.original.category_id == null
+        ? 'Tanpa kategori'
+        : categoryNameById.value.get(row.original.category_id) ?? 'Reguler',
   },
   {
     accessorKey: 'price',

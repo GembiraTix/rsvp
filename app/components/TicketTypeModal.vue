@@ -69,7 +69,7 @@ watch(
     if (ticket) {
       ticketTypeFormState.name = ticket.name
       ticketTypeFormState.description = ticket.description ?? ''
-      ticketTypeFormState.categoryId = ticket.category_id
+      ticketTypeFormState.categoryId = ticket.category_id ?? defaultCategoryId.value
       ticketTypeFormState.price = ticket.price
       ticketTypeFormState.capacity = ticket.capacity ?? undefined
       ticketTypeFormState.minQty = ticket.min_qty
