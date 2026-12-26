@@ -18,6 +18,6 @@ const items: StepperItem[] = [
   <div class="space-y-4">
     <p class="text-sm text-on-surface-variant truncate">{{ event.title }}</p>
 
-    <UStepper :model-value="step" :items="items" size="sm" />
+    <UStepper disabled :model-value="step" :items="items" size="sm" />
   </div>
 </template>
