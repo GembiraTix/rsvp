@@ -7,6 +7,10 @@ import type { PublicTicketType } from '~~/server/domain/types'
 import type { TicketTypeGroup } from '~~/shared/utils/ticket-grouping'
 import type { CartLine } from '@/composables/useTicketCart'
 
+definePageMeta({
+  layout: 'flow',
+})
+
 const route = useRoute()
 const router = useRouter()
 const eventSlug = computed(() => route.params.slug as string)
@@ -64,6 +68,7 @@ function goToRegister() {
 
 <template>
   <div class="py-8 max-w-5xl mx-auto px-4 space-y-8">
+    <CheckoutStepper :event="event" step="tickets" />
     <PageHeader
       :back-to="`/e/${event.slug}`"
       back-label="Kembali ke acara"

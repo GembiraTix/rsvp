@@ -13,6 +13,7 @@ import {
 
 definePageMeta({
   middleware: 'auth',
+  layout: 'flow',
 })
 
 const route = useRoute()
@@ -168,6 +169,7 @@ async function handleBayar() {
 
 <template>
   <div class="py-8 max-w-5xl mx-auto px-4 space-y-8">
+    <CheckoutStepper :event="event" step="checkout" />
     <PageHeader
       :back-to="`/e/${event.slug}/register`"
       back-label="Kembali ke data peserta"

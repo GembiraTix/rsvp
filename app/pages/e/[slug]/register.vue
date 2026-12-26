@@ -13,6 +13,7 @@ import { isValidWhatsapp } from '~~/shared/utils/whatsapp'
 
 definePageMeta({
   middleware: 'auth',
+  layout: 'flow',
 })
 
 const route = useRoute()
@@ -179,6 +180,7 @@ function handleContinue() {
 
 <template>
   <div class="py-8 max-w-5xl mx-auto px-4 space-y-8">
+    <CheckoutStepper :event="event" step="register" />
     <PageHeader
       :back-to="`/e/${event.slug}/tickets`"
       back-label="Kembali ke pemilihan tiket"
