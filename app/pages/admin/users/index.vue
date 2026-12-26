@@ -4,7 +4,7 @@ import type { UserProfile } from '~~/server/domain/types'
 import type { TableColumn } from '@nuxt/ui'
 
 definePageMeta({
-  middleware: 'auth',
+  middleware: 'super-admin',
 })
 
 useSeoMeta({

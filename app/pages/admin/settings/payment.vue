@@ -4,7 +4,7 @@ import { useAdminSettings } from '@/composables/useAdminSettings'
 import { formatRupiah } from '@/utils'
 
 definePageMeta({
-  middleware: 'auth',
+  middleware: 'super-admin',
 })
 
 useSeoMeta({
