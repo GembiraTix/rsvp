@@ -12,6 +12,7 @@ import { isValidImageBuffer } from '~~/shared/utils/imageValidation'
 
 definePageMeta({
   middleware: 'admin',
+  layout: 'admin',
 })
 
 const route = useRoute()

@@ -5,6 +5,7 @@ import { formatRupiah } from '@/utils'
 
 definePageMeta({
   middleware: 'super-admin',
+  layout: 'admin',
 })
 
 useSeoMeta({

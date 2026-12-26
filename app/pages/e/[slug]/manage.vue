@@ -16,6 +16,7 @@ import { z } from 'zod'
 
 definePageMeta({
   middleware: 'admin',
+  layout: 'admin',
 })
 
 const route = useRoute()

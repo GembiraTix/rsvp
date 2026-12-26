@@ -6,6 +6,7 @@ import { getLocalTimeZone, now, ZonedDateTime } from '@internationalized/date'
 
 definePageMeta({
   middleware: 'admin',
+  layout: 'admin',
 })
 
 useSeoMeta({
