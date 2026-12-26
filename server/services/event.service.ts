@@ -5,10 +5,12 @@ import type {
   UpdateEventInput,
 } from '#server/domain/types'
 import type { ILogger } from './logger.service'
+import { renderDescriptionHtml } from '#server/utils/markdown'
 import { nanoid } from 'nanoid'
 
 type EventGetAllOptions = {
   withDraft?: boolean
+  withDeleted?: boolean
 }
 
 export class EventService {
@@ -17,9 +19,12 @@ export class EventService {
     private readonly logger: ILogger,
   ) {}
 
-  async getAllEvents({ withDraft }: EventGetAllOptions): Promise<Event[]> {
+  async getAllEvents({
+    withDraft,
+    withDeleted,
+  }: EventGetAllOptions): Promise<Event[]> {
     this.logger.info('Fetching all events')
-    return this.eventRepo.find({ withDraft })
+    return this.eventRepo.find({ withDraft, withDeleted })
   }
 
   async getEventById(id: number): Promise<Event | null> {
@@ -52,6 +57,9 @@ export class EventService {
       starts_at: input.startsAt,
       ends_at: input.endsAt || null,
       description: input.description || null,
+      description_html: input.description
+        ? renderDescriptionHtml(input.description)
+        : null,
       image_url: input.imageUrl || null,
       custom_question_label: input.customQuestionLabel?.trim() || null,
       custom_question_required: input.customQuestionRequired ?? false,
@@ -87,6 +95,24 @@ export class EventService {
     await this.eventRepo.delete(id)
   }
 
+  async restoreEvent(
+    id: number,
+    currentUser: { id: string; role?: string | null },
+  ): Promise<Event> {
+    if (currentUser.role !== 'super_admin') {
+      throw new Error(
+        'Hanya super admin yang memiliki izin untuk memulihkan acara.',
+      )
+    }
+
+    this.logger.info('Restoring event', { id, userId: currentUser.id })
+    const restored = await this.eventRepo.restore(id)
+    if (!restored) {
+      throw new Error('Acara tidak ditemukan')
+    }
+    return restored
+  }
+
   async updateEvent(
     id: number,
     userId: string,
@@ -114,6 +140,9 @@ export class EventService {
       starts_at: input.startsAt,
       ends_at: input.endsAt || null,
       description: input.description || null,
+      description_html: input.description
+        ? renderDescriptionHtml(input.description)
+        : null,
       image_url: input.imageUrl || null,
       custom_question_label: input.customQuestionLabel?.trim() || null,
       custom_question_required: input.customQuestionRequired ?? false,

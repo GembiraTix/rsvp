@@ -9,7 +9,7 @@ const paramsSchema = z.object({
 const updateTicketTypeSchema = z.object({
   name: z.string().min(1, 'Nama tiket wajib diisi.').optional(),
   description: z.string().optional().nullable(),
-  categoryId: z.number().int().positive().optional(),
+  categoryId: z.number().int().positive().nullable().optional(),
   price: z.number().int().min(0, 'Harga tidak valid.').optional(),
   capacity: z.number().int().positive().optional().nullable(),
   minQty: z.number().int().min(1).optional(),

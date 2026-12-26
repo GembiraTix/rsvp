@@ -1,4 +1,7 @@
-import type { TicketCategory } from '~~/server/domain/types'
+import type {
+  CreateTicketCategoryInput,
+  TicketCategory,
+} from '~~/server/domain/types'
 
 export function useTicketCategories() {
   function fetchAll() {
@@ -7,5 +10,18 @@ export function useTicketCategories() {
     )
   }
 
-  return { fetchAll }
+  function fetchByEventId(eventId: number) {
+    return useFetch<{ success: boolean; data: TicketCategory[] }>(
+      `/api/ticket-categories?event_id=${eventId}`,
+    )
+  }
+
+  async function create(payload: CreateTicketCategoryInput) {
+    return await $fetch(`/api/ticket-categories/`, {
+      method: 'POST',
+      body: payload,
+    })
+  }
+
+  return { fetchAll, fetchByEventId, create }
 }

@@ -1,9 +1,9 @@
-import type { TicketType } from '~~/server/domain/types'
+import type { PublicTicketType, TicketType } from '~~/server/domain/types'
 
 export interface CreateTicketTypeBody {
   name: string
   description?: string | null
-  categoryId?: number
+  categoryId?: number | null
   price?: number
   capacity?: number | null
   minQty?: number
@@ -28,7 +28,7 @@ export function useTicketTypes() {
   }
 
   function fetchPublicByEvent(slug: MaybeRefOrGetter<string>) {
-    return useFetch<{ success: boolean; data: TicketType[] }>(
+    return useFetch<{ success: boolean; data: PublicTicketType[] }>(
       () => `/api/public/events/${toValue(slug)}/ticket-types`,
     )
   }

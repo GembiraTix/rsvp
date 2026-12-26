@@ -2,11 +2,11 @@
 import type { FormSubmitEvent } from '@nuxt/ui'
 import { z } from 'zod'
 import { useTicketTypes } from '@/composables/useTicketTypes'
-import { useTicketCategories } from '@/composables/useTicketCategories'
-import type { TicketType } from '~~/server/domain/types'
+import type { TicketCategory, TicketType } from '~~/server/domain/types'
 
 const props = defineProps<{
   eventId: number
+  categories: TicketCategory[]
   ticketType: TicketType | null
 }>()
 
@@ -15,18 +15,14 @@ const emit = defineEmits<{ saved: [notice: string] }>()
 const isModalOpen = defineModel<boolean>('open', { required: true })
 
 const { createTicketType, updateTicketType } = useTicketTypes()
-const { fetchAll } = useTicketCategories()
-const { data: categoriesRes } = await fetchAll()
-const categories = computed(() => categoriesRes.value?.data ?? [])
 
-const categoryItems = computed(() =>
-  categories.value.map((category) => ({
+const categoryItems = computed(() => [
+  { label: 'Tanpa kategori', value: null },
+  ...props.categories.map((category) => ({
     label: category.name,
     value: category.id,
   })),
-)
-
-const defaultCategoryId = computed(() => categories.value[0]?.id ?? 1)
+])
 
 const isSaving = ref(false)
 const errorMessage = ref('')
@@ -34,7 +30,7 @@ const errorMessage = ref('')
 const ticketTypeFormSchema = z.object({
   name: z.string().nonempty('Nama tiket wajib diisi.'),
   description: z.string().optional(),
-  categoryId: z.number().int().positive('Kategori tidak valid.'),
+  categoryId: z.number().int().positive('Kategori tidak valid.').nullable(),
   price: z.coerce.number().int().min(0, 'Harga tidak valid.'),
   capacity: z.preprocess(
     (value) =>
@@ -52,7 +48,7 @@ type TicketTypeForm = z.output<typeof ticketTypeFormSchema>
 const ticketTypeFormState = reactive<TicketTypeForm>({
   name: '',
   description: '',
-  categoryId: defaultCategoryId.value,
+  categoryId: null,
   price: 0,
   capacity: undefined,
   minQty: 1,
@@ -79,7 +75,7 @@ watch(
     } else {
       ticketTypeFormState.name = ''
       ticketTypeFormState.description = ''
-      ticketTypeFormState.categoryId = defaultCategoryId.value
+      ticketTypeFormState.categoryId = null
       ticketTypeFormState.price = 0
       ticketTypeFormState.capacity = undefined
       ticketTypeFormState.minQty = 1
@@ -157,11 +153,12 @@ async function handleSubmit({ data: body }: FormSubmitEvent<TicketTypeForm>) {
           />
         </UFormField>
 
-        <UFormField label="Kategori" name="categoryId">
+        <UFormField label="Kategori" name="categoryId" hint="opsional">
           <USelect
             v-model="ticketTypeFormState.categoryId"
             name="categoryId"
             :items="categoryItems"
+            placeholder="Tanpa kategori"
             class="w-full"
           />
         </UFormField>

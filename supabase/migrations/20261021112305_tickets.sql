@@ -95,7 +95,7 @@ alter table "public"."ticket_categories" enable row level security;
     "event_id" bigint not null,
     "name" text not null,
     "description" text,
-    "category_id" bigint not null default 1,
+    "category_id" bigint,
     "price" bigint not null default '0'::bigint,
     "capacity" bigint,
     "min_qty" bigint not null default '1'::bigint,
@@ -167,9 +167,8 @@ alter table "public"."ticket_categories" add constraint "ticket_categories_name_
 
 alter table "public"."ticket_types" add constraint "ticket_types_pkey" PRIMARY KEY using index "ticket_types_pkey";
 
-insert into "public"."ticket_categories" ("id", "name") values (1, 'Reguler'), (2, 'Presale');
-
-select setval(pg_get_serial_sequence('ticket_categories', 'id'), 2);
+-- no global category seeds: categories are per-event (20261124092134) and
+-- created through the admin UI
 
 alter table "public"."tickets" add constraint "tickets_pkey" PRIMARY KEY using index "tickets_pkey";
 
