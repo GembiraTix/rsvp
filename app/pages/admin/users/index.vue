@@ -5,6 +5,7 @@ import type { TableColumn } from '@nuxt/ui'
 
 definePageMeta({
   middleware: 'super-admin',
+  layout: 'admin',
 })
 
 useSeoMeta({

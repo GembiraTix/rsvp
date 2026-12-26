@@ -6,6 +6,7 @@ import { useUserProfile } from '@/composables/useUserProfile'
 
 definePageMeta({
   middleware: 'admin',
+  layout: 'admin',
 })
 
 const { fetchProfile } = useUserProfile()

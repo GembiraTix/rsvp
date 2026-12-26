@@ -1,21 +1,33 @@
 <script lang="ts" setup>
+import { computed } from 'vue'
 import { id } from '@nuxt/ui/locale'
 import type { NavigationMenuItem } from '@nuxt/ui/runtime/components/NavigationMenu.vue.js'
 
-const navItems: NavigationMenuItem[] = [
-  {
-    label: 'Dashboard',
-    to: '/admin/',
-  },
-  {
-    label: 'User management',
-    to: '/admin/users',
-  },
-  {
-    label: 'Pengaturan pembayaran',
-    to: '/admin/settings/payment',
-  },
-]
+const user = useSupabaseUser()
+
+const navItems = computed<NavigationMenuItem[]>(() => {
+  const items: NavigationMenuItem[] = [
+    {
+      label: 'Dasbor',
+      to: '/admin',
+    },
+  ]
+
+  if (user.value?.app_metadata?.role === 'super_admin') {
+    items.push(
+      {
+        label: 'Manajemen Pengguna',
+        to: '/admin/users',
+      },
+      {
+        label: 'Pengaturan pembayaran',
+        to: '/admin/settings/payment',
+      },
+    )
+  }
+
+  return items
+})
 </script>
 
 <template>
