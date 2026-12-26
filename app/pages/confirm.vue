@@ -1,4 +1,8 @@
 <script lang="ts" setup>
+definePageMeta({
+  layout: 'auth',
+})
+
 useSeoMeta({
   title: `Konfirmasi Sesi - GembiraTix`,
 })
