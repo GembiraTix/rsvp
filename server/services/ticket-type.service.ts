@@ -107,7 +107,7 @@ export class TicketTypeService {
     input: {
       name: string
       description?: string | null
-      categoryId?: number
+      categoryId?: number | null
       price?: number
       capacity?: number | null
       minQty?: number
@@ -143,7 +143,7 @@ export class TicketTypeService {
       event_id: event.id,
       name,
       description: input.description?.trim() || null,
-      category_id: input.categoryId ?? 1,
+      category_id: input.categoryId ?? null,
       price,
       capacity,
       min_qty: minQty,
@@ -169,7 +169,7 @@ export class TicketTypeService {
     input: {
       name?: string
       description?: string | null
-      categoryId?: number
+      categoryId?: number | null
       price?: number
       capacity?: number | null
       minQty?: number
@@ -211,7 +211,10 @@ export class TicketTypeService {
         input.description === undefined
           ? ticketType.description
           : input.description?.trim() || null,
-      category_id: input.categoryId ?? ticketType.category_id,
+      category_id:
+        input.categoryId === undefined
+          ? ticketType.category_id
+          : input.categoryId,
       price,
       capacity,
       min_qty: minQty,

@@ -379,7 +379,8 @@ const ticketTypeColumns: TableColumn<TicketType>[] = [
     cell: ({ row }) =>
       row.original.category_id == null
         ? 'Tanpa kategori'
-        : categoryNameById.value.get(row.original.category_id) ?? 'Reguler',
+        : (categoryNameById.value.get(row.original.category_id) ??
+          'Tanpa kategori'),
   },
   {
     accessorKey: 'price',
@@ -777,6 +778,7 @@ async function handleNewTicketCategory(e: FormSubmitEvent<TicketCategoryForm>) {
               <TicketTypeModal
                 v-model:open="isTicketTypeModalOpen"
                 :event-id="event.id"
+                :categories="ticketCategories"
                 :ticket-type="editingTicketType"
                 @saved="handleTicketTypeSaved"
               />
