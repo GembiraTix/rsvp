@@ -81,7 +81,7 @@ Strict layering; every new backend feature follows it:
 ## Frontend conventions
 
 - All API access goes through composables in `app/composables/` — `useFetch` for SSR reads, `$fetch` for mutations, returning the `{ success, data }` envelope. Pages never call `/api` directly. (A few older pages query the `rsvps` table via `useSupabaseClient()` directly — existing debt; don't add more.)
-- No Pinia, no `useState` stores; composables are per-page instances. Cross-page state travels via URL params (cart is a `?cart=` JSON query param, see `useTicketCart`).
+- No Pinia, no `useState` stores; composables are per-page instances. Cross-page state travels via URL params (cart is a `?cart=` JSON query param, see `useTicketCart`). The one exception is `useBreadcrumb`: a page calls `setBreadcrumbItems` to hand its trail up to the layout, and `breadcrumb.global.ts` empties it on every navigation.
 - Nuxt UI v4 components only (`UForm`, `UCard`, `UButton`, `UTabs`, ...). Icons as string names: `i-lucide-*`.
 - Tailwind v4 CSS-first — no `tailwind.config.*`. Theme tokens and the `brand` palette live in `app/assets/css/main.css`; use the semantic classes (`text-on-surface`, `bg-surface-container`, `border-outline`).
 - Forms: `UForm` + zod schema + `type FormState = z.output<typeof schema>` + `reactive<FormState>`; dates via `@internationalized/date`, converted to UTC strings before sending.

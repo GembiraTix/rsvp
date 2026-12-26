@@ -3,11 +3,18 @@ import type { FormSubmitEvent } from '@nuxt/ui'
 import { z } from 'zod'
 import { isValidImageBuffer } from '~~/shared/utils/imageValidation'
 import { getLocalTimeZone, now, ZonedDateTime } from '@internationalized/date'
+import { useBreadcrumb } from '@/composables/useBreadcrumb'
 
 definePageMeta({
   middleware: 'admin',
   layout: 'admin',
 })
+
+const { setBreadcrumbItems } = useBreadcrumb()
+setBreadcrumbItems([
+  { label: 'Dasbor', to: '/admin' },
+  { label: 'Buat Acara' },
+])
 
 useSeoMeta({
   title: `Buat Acara Baru - GembiraTix`,
