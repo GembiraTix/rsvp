@@ -109,11 +109,7 @@ const eventsColumns: TableColumn<Event>[] = [
     <UCard class="border-outline" :ui="{ body: 'p-0 sm:p-0' }">
       <UTable :data="organizedEvents ?? []" :columns="eventsColumns">
         <template #status-cell="{ row }">
-          <UBadge
-            v-if="row.original.deleted_at"
-            color="error"
-            variant="subtle"
-          >
+          <UBadge v-if="row.original.deleted_at" color="error" variant="subtle">
             Dihapus
           </UBadge>
           <UBadge

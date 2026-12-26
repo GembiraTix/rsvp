@@ -1,12 +1,19 @@
 <script setup lang="ts">
 import * as z from 'zod'
 import { useAdminSettings } from '@/composables/useAdminSettings'
+import { useBreadcrumb } from '@/composables/useBreadcrumb'
 import { formatRupiah } from '@/utils'
 
 definePageMeta({
   middleware: 'super-admin',
   layout: 'admin',
 })
+
+const { setBreadcrumbItems } = useBreadcrumb()
+setBreadcrumbItems([
+  { label: 'Dasbor', to: '/admin' },
+  { label: 'Pengaturan Pembayaran' },
+])
 
 useSeoMeta({
   title: 'Pengaturan Pembayaran - Admin',

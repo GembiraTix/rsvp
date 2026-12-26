@@ -2,8 +2,10 @@
 import { computed } from 'vue'
 import { id } from '@nuxt/ui/locale'
 import type { NavigationMenuItem } from '@nuxt/ui/runtime/components/NavigationMenu.vue.js'
+import { useBreadcrumb } from '@/composables/useBreadcrumb'
 
 const user = useSupabaseUser()
+const { items: breadcrumbItems } = useBreadcrumb()
 
 const navItems = computed<NavigationMenuItem[]>(() => {
   const items: NavigationMenuItem[] = [
@@ -53,7 +55,11 @@ const navItems = computed<NavigationMenuItem[]>(() => {
         <template #header>
           <UDashboardNavbar>
             <template #left>
-              <UNavigationMenu :items="[{ label: 'Beranda', to: '/' }]" />
+              <UBreadcrumb v-if="breadcrumbItems.length" :items="breadcrumbItems" />
+              <UNavigationMenu
+                v-else
+                :items="[{ label: 'Beranda', to: '/' }]"
+              />
             </template>
           </UDashboardNavbar>
         </template>

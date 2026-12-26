@@ -2,6 +2,7 @@
 import type { FormSubmitEvent } from '@nuxt/ui'
 import { z } from 'zod'
 import { useEvents } from '@/composables/useEvents'
+import { useBreadcrumb } from '@/composables/useBreadcrumb'
 import {
   getLocalTimeZone,
   parseAbsolute,
@@ -29,6 +30,13 @@ if (oldEventError.value || !oldEventRes.value?.data) {
 }
 
 const oldEvent = computed(() => oldEventRes.value!.data)
+
+const { setBreadcrumbItems } = useBreadcrumb()
+setBreadcrumbItems([
+  { label: 'Dasbor', to: '/admin' },
+  { label: oldEvent.value.title || 'Acara', to: `/e/${oldEvent.value.slug}/manage` },
+  { label: 'Sunting' },
+])
 
 const isUpdatingEvent = ref(false)
 const isUploadingImage = ref(false)
@@ -176,15 +184,6 @@ async function handleUpdateEvent(e: FormSubmitEvent<EditFormState>) {
 
 <template>
   <div class="py-8 max-w-3xl mx-auto px-4 space-y-6">
-    <UButton
-      to="/users"
-      variant="ghost"
-      color="neutral"
-      icon="i-lucide-arrow-left"
-    >
-      Kembali ke Dasbor
-    </UButton>
-
     <UCard>
       <template #header>
         <h1 class="text-2xl font-bold text-on-surface">

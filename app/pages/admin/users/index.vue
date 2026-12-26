@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useAdminUsers } from '@/composables/useAdminUsers'
+import { useBreadcrumb } from '@/composables/useBreadcrumb'
 import type { UserProfile } from '~~/server/domain/types'
 import type { TableColumn } from '@nuxt/ui'
 
@@ -7,6 +8,12 @@ definePageMeta({
   middleware: 'super-admin',
   layout: 'admin',
 })
+
+const { setBreadcrumbItems } = useBreadcrumb()
+setBreadcrumbItems([
+  { label: 'Dasbor', to: '/admin' },
+  { label: 'Manajemen Pengguna' },
+])
 
 useSeoMeta({
   title: 'Manajemen Pengguna - Admin',

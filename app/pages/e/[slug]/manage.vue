@@ -5,6 +5,7 @@ import { useTicketTypes } from '@/composables/useTicketTypes'
 import { useTicketCategories } from '@/composables/useTicketCategories'
 import { useAttendees } from '@/composables/useAttendees'
 import { useTabQuery } from '@/composables/useTabQuery'
+import { useBreadcrumb } from '@/composables/useBreadcrumb'
 import type { FormSubmitEvent, TableColumn } from '@nuxt/ui'
 import type {
   Event,
@@ -61,6 +62,12 @@ if (eventError.value || !eventRes.value?.data) {
 }
 
 const event = computed(() => eventRes.value!.data)
+
+const { setBreadcrumbItems } = useBreadcrumb()
+setBreadcrumbItems([
+  { label: 'Dasbor', to: '/admin' },
+  { label: event.value.title || 'Acara' },
+])
 
 const isSavingRegistration = ref(false)
 
@@ -450,15 +457,6 @@ async function handleNewTicketCategory(e: FormSubmitEvent<TicketCategoryForm>) {
 
 <template>
   <div class="py-8 max-w-6xl mx-auto px-4 space-y-6">
-    <UButton
-      to="/users"
-      variant="ghost"
-      color="neutral"
-      icon="i-lucide-arrow-left"
-    >
-      Kembali ke Dasbor
-    </UButton>
-
     <template v-if="event">
       <UTabs
         v-model="selectedTab"
