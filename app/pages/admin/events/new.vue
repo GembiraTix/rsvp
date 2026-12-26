@@ -5,7 +5,7 @@ import { isValidImageBuffer } from '~~/shared/utils/imageValidation'
 import { getLocalTimeZone, now, ZonedDateTime } from '@internationalized/date'
 
 definePageMeta({
-  middleware: 'auth',
+  middleware: 'admin',
 })
 
 useSeoMeta({

@@ -5,7 +5,7 @@ import type { TableColumn } from '@nuxt/ui'
 import { useUserProfile } from '@/composables/useUserProfile'
 
 definePageMeta({
-  middleware: 'auth',
+  middleware: 'admin',
 })
 
 const { fetchProfile } = useUserProfile()
@@ -15,11 +15,7 @@ const profile = computed(() => profileRes.value?.data || null)
 const { fetchAll, restoreEvent } = useEvents()
 
 const { data: organizedRes, refresh } = await fetchAll({ withDeleted: true })
-const organizedEvents = computed(() =>
-  ['admin', 'super_admin'].includes(profile.value?.role ?? '')
-    ? organizedRes.value?.data
-    : [],
-)
+const organizedEvents = computed(() => organizedRes.value?.data)
 
 const isSuperAdmin = computed(() => profile.value?.role === 'super_admin')
 const isRestoringId = ref<number | null>(null)

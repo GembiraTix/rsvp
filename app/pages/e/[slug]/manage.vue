@@ -15,7 +15,7 @@ import type {
 import { z } from 'zod'
 
 definePageMeta({
-  middleware: 'auth',
+  middleware: 'admin',
 })
 
 const route = useRoute()
