@@ -3,7 +3,7 @@ import type { PublicTicketType, TicketType } from '~~/server/domain/types'
 export interface CreateTicketTypeBody {
   name: string
   description?: string | null
-  categoryId?: number
+  categoryId?: number | null
   price?: number
   capacity?: number | null
   minQty?: number
