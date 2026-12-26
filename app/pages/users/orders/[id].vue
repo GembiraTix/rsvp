@@ -1,6 +1,7 @@
 <script setup lang="ts">
 definePageMeta({
   middleware: 'auth',
+  layout: 'account',
 })
 
 useSeoMeta({
@@ -30,7 +31,7 @@ function handleResumePayment() {
 </script>
 
 <template>
-  <div class="py-8 max-w-3xl mx-auto px-4 space-y-6">
+  <div class="max-w-3xl mx-auto space-y-6">
     <PageHeader
       :back-to="'/users?tab=pesanan'"
       back-label="Kembali ke pesanan"

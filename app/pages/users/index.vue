@@ -14,6 +14,7 @@ import { useResumePayment } from '@/composables/useResumePayment'
 
 definePageMeta({
   middleware: 'auth',
+  layout: 'account',
 })
 
 useSeoMeta({
@@ -231,7 +232,7 @@ async function handleChangeEmail(e: FormSubmitEvent<ChangeEmailFormState>) {
 </script>
 
 <template>
-  <div class="py-8 max-w-6xl mx-auto px-4 space-y-10">
+  <div class="space-y-10">
     <UTabs
       v-model="selectedTab"
       variant="link"
